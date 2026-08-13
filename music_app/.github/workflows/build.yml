@@ -1,0 +1,41 @@
+name: ساخت APK اندروید
+
+# این ورک‌فلو خودکار در هر push به شاخه main اجرا می‌شود
+# و همچنین می‌توانید آن را دستی از تب Actions در گیت‌هاب اجرا کنید.
+on:
+  push:
+    branches: [main]
+  workflow_dispatch: {}
+
+jobs:
+  build-apk:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: دریافت کد پروژه
+        uses: actions/checkout@v4
+
+      - name: نصب Java (لازم برای Gradle)
+        uses: actions/setup-java@v4
+        with:
+          distribution: 'temurin'
+          java-version: '17'
+
+      - name: نصب Flutter SDK
+        uses: subosito/flutter-action@v2
+        with:
+          flutter-version: '3.24.0'
+          channel: 'stable'
+
+      - name: دریافت پکیج‌ها
+        run: flutter pub get
+
+      - name: ساخت APK نسخه release
+        run: flutter build apk --release
+
+      - name: آپلود فایل APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: app-release-apk
+          path: build/app/outputs/flutter-apk/app-release.apk
+          retention-days: 30
