@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:provider/provider.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'models/proxy_server.dart';
@@ -27,6 +28,11 @@ class ProMusicApp extends StatelessWidget {
         debugShowCheckedModeBanner: false,
         locale: const Locale('fa', 'IR'),
         supportedLocales: const [Locale('fa', 'IR'), Locale('en', 'US')],
+        localizationsDelegates: const [
+          GlobalMaterialLocalizations.delegate,
+          GlobalWidgetsLocalizations.delegate,
+          GlobalCupertinoLocalizations.delegate,
+        ],
         theme: _buildDarkTheme(),
         builder: (context, child) {
           // راست‌چین کردن کل اپ برای فارسی
