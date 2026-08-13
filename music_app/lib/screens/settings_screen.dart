@@ -1,6 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
+import '../models/proxy_server.dart';
 import '../services/proxy_service.dart';
+import '../utils/connection_status.dart';
+import '../widgets/card_list_tile.dart';
 
 /// تنظیمات — کاربر هیچ پروکسی‌ای را دستی وارد نمی‌کند؛
 /// فقط وضعیت اتصال خودکار و لیست سرورهای شناخته‌شده را می‌بیند.
@@ -11,31 +14,18 @@ class SettingsScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     return Consumer<ProxyService>(
       builder: (context, proxy, _) {
+        final status = ConnectionStatus.of(proxy);
         return ListView(
           padding: const EdgeInsets.all(16),
           children: [
-            Card(
-              child: ListTile(
-                leading: Icon(
-                  proxy.activeServer != null
-                      ? Icons.shield_moon
-                      : Icons.shield_outlined,
-                  color: proxy.activeServer != null
-                      ? Colors.greenAccent
-                      : Colors.grey,
-                ),
-                title: const Text('اتصال هوشمند'),
-                subtitle: Text(
-                  proxy.isConnecting
-                      ? 'در حال جستجوی بهترین سرور...'
-                      : proxy.activeServer != null
-                          ? 'متصل به ${proxy.activeServer!.name} — ${proxy.activeServer!.lastPingMs}ms'
-                          : 'در حال حاضر متصل نیست',
-                ),
-                trailing: IconButton(
-                  icon: const Icon(Icons.refresh),
-                  onPressed: () => proxy.autoConnectBest(),
-                ),
+            CardListTile(
+              margin: null,
+              leading: Icon(status.icon, color: status.color),
+              title: const Text('اتصال هوشمند'),
+              subtitle: Text(status.detailLabel),
+              trailing: IconButton(
+                icon: const Icon(Icons.refresh),
+                onPressed: () => proxy.autoConnectBest(),
               ),
             ),
             const SizedBox(height: 16),
@@ -44,30 +34,21 @@ class SettingsScreen extends StatelessWidget {
               style: TextStyle(fontWeight: FontWeight.bold),
             ),
             const SizedBox(height: 8),
-            ...proxy.servers
-                .toList()
-                .also((list) => list.sort((a, b) =>
-                    (a.lastPingMs ?? 999999).compareTo(b.lastPingMs ?? 999999)))
-                .map((server) => Card(
-                      child: ListTile(
-                        leading: Icon(
-                          server.isReachable
-                              ? Icons.check_circle
-                              : Icons.error_outline,
-                          color: server.isReachable
-                              ? Colors.greenAccent
-                              : Colors.redAccent,
-                        ),
-                        title: Text(server.name),
-                        subtitle: Text('${server.country} • ${server.protocol}'),
-                        trailing: Text(
-                          server.lastPingMs != null
-                              ? '${server.lastPingMs}ms'
-                              : '—',
-                        ),
-                        selected: proxy.activeServer?.id == server.id,
-                      ),
-                    )),
+            ...ProxyServer.sortedByPing(proxy.servers).map(
+              (server) => CardListTile(
+                margin: null,
+                leading: Icon(
+                  server.isReachable ? Icons.check_circle : Icons.error_outline,
+                  color: server.isReachable
+                      ? Colors.greenAccent
+                      : Colors.redAccent,
+                ),
+                title: Text(server.name),
+                subtitle: Text('${server.country} • ${server.protocol}'),
+                trailing: Text(server.pingLabel()),
+                selected: proxy.activeServer?.id == server.id,
+              ),
+            ),
             const SizedBox(height: 16),
             const Card(
               child: Padding(
@@ -83,12 +64,5 @@ class SettingsScreen extends StatelessWidget {
         );
       },
     );
-  }
-}
-
-extension _Also<T> on T {
-  T also(void Function(T) block) {
-    block(this);
-    return this;
   }
 }

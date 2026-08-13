@@ -1,7 +1,9 @@
 import 'package:flutter/material.dart';
-import 'package:cached_network_image/cached_network_image.dart';
 import '../models/song.dart';
 import '../services/lyrics_service.dart';
+import '../widgets/card_list_tile.dart';
+import '../widgets/song_artwork.dart';
+import '../widgets/state_views.dart';
 import 'song_detail_screen.dart';
 
 /// صفحه‌ای که کاربر بخشی از شعر یک آهنگ را وارد می‌کند
@@ -81,42 +83,27 @@ class _SearchScreenState extends State<SearchScreen> {
             Text(_error!, style: const TextStyle(color: Colors.redAccent)),
           Expanded(
             child: _loading
-                ? const Center(child: CircularProgressIndicator())
+                ? const LoadingView()
                 : ListView.builder(
                     itemCount: _results.length,
                     itemBuilder: (context, i) {
                       final song = _results[i];
-                      return Card(
-                        margin: const EdgeInsets.only(bottom: 10),
-                        child: ListTile(
-                          leading: ClipRRect(
-                            borderRadius: BorderRadius.circular(8),
-                            child: song.coverUrl != null
-                                ? CachedNetworkImage(
-                                    imageUrl: song.coverUrl!,
-                                    width: 48,
-                                    height: 48,
-                                    fit: BoxFit.cover,
-                                  )
-                                : Container(
-                                    width: 48,
-                                    height: 48,
-                                    color: Colors.white10,
-                                    child: const Icon(Icons.music_note),
-                                  ),
-                          ),
-                          title: Text(song.title),
-                          subtitle: Text(song.artist),
-                          trailing: const Icon(Icons.chevron_left),
-                          onTap: () {
-                            Navigator.push(
-                              context,
-                              MaterialPageRoute(
-                                builder: (_) => SongDetailScreen(song: song),
-                              ),
-                            );
-                          },
+                      return CardListTile(
+                        leading: SongArtwork(
+                          coverUrl: song.coverUrl,
+                          size: 48,
                         ),
+                        title: Text(song.title),
+                        subtitle: Text(song.artist),
+                        trailing: const Icon(Icons.chevron_left),
+                        onTap: () {
+                          Navigator.push(
+                            context,
+                            MaterialPageRoute(
+                              builder: (_) => SongDetailScreen(song: song),
+                            ),
+                          );
+                        },
                       );
                     },
                   ),

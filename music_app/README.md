@@ -85,5 +85,6 @@ lib/
   models/       # Song, Playlist, ProxyServer
   services/     # LyricsService, YoutubeService, ProxyService, DatabaseService
   screens/      # HomeScreen, SearchScreen, SongDetailScreen, PlaylistsScreen...
-  widgets/      # ConnectionStatusBadge
+  widgets/      # ConnectionStatusBadge, SongArtwork, CardListTile, LoadingView/EmptyStateView
+  utils/        # ApiClient, ConnectionStatus
 ```

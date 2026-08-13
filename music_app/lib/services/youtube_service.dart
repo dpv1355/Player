@@ -1,5 +1,4 @@
-import 'dart:convert';
-import 'package:http/http.dart' as http;
+import '../utils/api_client.dart';
 
 /// جستجوی موزیک ویدیوی رسمی یک آهنگ از طریق YouTube Data API (رسمی و قانونی).
 /// API Key را از Google Cloud Console (فعال‌سازی YouTube Data API v3) بگیرید.
@@ -12,21 +11,16 @@ class YoutubeService {
     required String title,
     required String artist,
   }) async {
-    final query = '$artist $title official music video';
-    final uri = Uri.parse(
-      '$_baseUrl'
-      '?part=snippet'
-      '&maxResults=1'
-      '&type=video'
-      '&videoCategoryId=10' // دسته موسیقی
-      '&q=${Uri.encodeComponent(query)}'
-      '&key=$_apiKey',
-    );
+    final data = await ApiClient.getJson(ApiClient.buildUri(_baseUrl, {
+      'part': 'snippet',
+      'maxResults': '1',
+      'type': 'video',
+      'videoCategoryId': '10', // دسته موسیقی
+      'q': '$artist $title official music video',
+      'key': _apiKey,
+    }));
+    if (data == null) return null;
 
-    final response = await http.get(uri);
-    if (response.statusCode != 200) return null;
-
-    final data = jsonDecode(response.body);
     final items = data['items'] as List? ?? [];
     if (items.isEmpty) return null;
 

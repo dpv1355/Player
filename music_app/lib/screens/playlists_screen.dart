@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import '../models/playlist.dart';
 import '../services/database_service.dart';
+import '../widgets/card_list_tile.dart';
+import '../widgets/state_views.dart';
 import 'playlist_detail_screen.dart';
 
 /// نمایش همه پلی‌لیست‌ها، با امکان دسته‌بندی بر اساس تگ (نام خواننده)
@@ -33,16 +35,12 @@ class _PlaylistsScreenState extends State<PlaylistsScreen> {
   @override
   Widget build(BuildContext context) {
     if (_loading) {
-      return const Center(child: CircularProgressIndicator());
+      return const LoadingView();
     }
 
     if (_playlists.isEmpty) {
-      return const Center(
-        child: Text(
-          'هنوز پلی‌لیستی نساخته‌اید.\nاز بخش «تشخیص از شعر» یک آهنگ پیدا و ذخیره کنید.',
-          textAlign: TextAlign.center,
-          style: TextStyle(color: Colors.grey),
-        ),
+      return const EmptyStateView(
+        'هنوز پلی‌لیستی نساخته‌اید.\nاز بخش «تشخیص از شعر» یک آهنگ پیدا و ذخیره کنید.',
       );
     }
 
@@ -78,25 +76,23 @@ class _PlaylistsScreenState extends State<PlaylistsScreen> {
               itemCount: visiblePlaylists.length,
               itemBuilder: (context, i) {
                 final p = visiblePlaylists[i];
-                return Card(
-                  margin: const EdgeInsets.only(bottom: 10),
-                  child: ListTile(
-                    leading: const CircleAvatar(
-                      child: Icon(Icons.queue_music),
-                    ),
-                    title: Text(p.name),
-                    subtitle: Text('${p.songs.length} آهنگ  •  ${p.tags.join('، ')}'),
-                    trailing: const Icon(Icons.chevron_left),
-                    onTap: () async {
-                      await Navigator.push(
-                        context,
-                        MaterialPageRoute(
-                          builder: (_) => PlaylistDetailScreen(playlist: p),
-                        ),
-                      );
-                      _load();
-                    },
+                return CardListTile(
+                  leading: const CircleAvatar(
+                    child: Icon(Icons.queue_music),
                   ),
+                  title: Text(p.name),
+                  subtitle:
+                      Text('${p.songs.length} آهنگ  •  ${p.tags.join('، ')}'),
+                  trailing: const Icon(Icons.chevron_left),
+                  onTap: () async {
+                    await Navigator.push(
+                      context,
+                      MaterialPageRoute(
+                        builder: (_) => PlaylistDetailScreen(playlist: p),
+                      ),
+                    );
+                    _load();
+                  },
                 );
               },
             ),

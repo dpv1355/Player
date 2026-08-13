@@ -60,30 +60,33 @@ class DatabaseService {
     );
   }
 
-  Future<void> savePlaylist(Playlist playlist) async {
+  /// درج یا جایگزینی رکورد (الگوی مشترک همه نوشتن‌ها)
+  Future<void> _upsert(String table, Map<String, Object?> values) async {
     final db = await database;
-    await db.insert('playlists', {
+    await db.insert(
+      table,
+      values,
+      conflictAlgorithm: ConflictAlgorithm.replace,
+    );
+  }
+
+  Future<void> savePlaylist(Playlist playlist) async {
+    await _upsert('playlists', {
       'id': playlist.id,
       'name': playlist.name,
       'createdAt': playlist.createdAt.toIso8601String(),
-    }, conflictAlgorithm: ConflictAlgorithm.replace);
+    });
 
     for (final song in playlist.songs) {
-      await db.insert('songs', song.toMap(),
-          conflictAlgorithm: ConflictAlgorithm.replace);
-      await db.insert(
+      await _upsert('songs', song.toMap());
+      await _upsert(
         'playlist_songs',
         {'playlistId': playlist.id, 'songId': song.id},
-        conflictAlgorithm: ConflictAlgorithm.replace,
       );
     }
 
     for (final tag in playlist.tags) {
-      await db.insert(
-        'playlist_tags',
-        {'playlistId': playlist.id, 'tag': tag},
-        conflictAlgorithm: ConflictAlgorithm.replace,
-      );
+      await _upsert('playlist_tags', {'playlistId': playlist.id, 'tag': tag});
     }
   }
 
@@ -122,9 +125,8 @@ class DatabaseService {
   Future<void> deletePlaylist(String playlistId) async {
     final db = await database;
     await db.delete('playlists', where: 'id = ?', whereArgs: [playlistId]);
-    await db.delete('playlist_songs',
-        where: 'playlistId = ?', whereArgs: [playlistId]);
-    await db.delete('playlist_tags',
-        where: 'playlistId = ?', whereArgs: [playlistId]);
+    for (final table in const ['playlist_songs', 'playlist_tags']) {
+      await db.delete(table, where: 'playlistId = ?', whereArgs: [playlistId]);
+    }
   }
 }

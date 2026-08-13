@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import '../services/proxy_service.dart';
+import '../utils/connection_status.dart';
 
 /// نمایش وضعیت اتصال خودکار (نام سرور فعلی + پینگ) در بالای صفحه
 class ConnectionStatusBadge extends StatelessWidget {
@@ -10,18 +11,7 @@ class ConnectionStatusBadge extends StatelessWidget {
   Widget build(BuildContext context) {
     return Consumer<ProxyService>(
       builder: (context, proxy, _) {
-        final server = proxy.activeServer;
-        final connecting = proxy.isConnecting;
-
-        final Color dotColor = connecting
-            ? Colors.orange
-            : (server != null ? Colors.greenAccent : Colors.redAccent);
-
-        final String label = connecting
-            ? 'در حال یافتن بهترین سرور...'
-            : (server != null
-                ? '${server.name} • ${server.lastPingMs ?? '--'}ms'
-                : 'متصل نیست');
+        final status = ConnectionStatus.of(proxy);
 
         return Container(
           padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
@@ -36,12 +26,12 @@ class ConnectionStatusBadge extends StatelessWidget {
                 width: 8,
                 height: 8,
                 decoration: BoxDecoration(
-                  color: dotColor,
+                  color: status.color,
                   shape: BoxShape.circle,
                 ),
               ),
               const SizedBox(width: 6),
-              Text(label, style: const TextStyle(fontSize: 11)),
+              Text(status.compactLabel, style: const TextStyle(fontSize: 11)),
             ],
           ),
         );

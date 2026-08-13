@@ -1,10 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:youtube_player_flutter/youtube_player_flutter.dart';
-import 'package:cached_network_image/cached_network_image.dart';
 import '../models/song.dart';
 import '../models/playlist.dart';
 import '../services/youtube_service.dart';
 import '../services/database_service.dart';
+import '../widgets/song_artwork.dart';
+import '../widgets/state_views.dart';
 
 /// صفحه جزئیات یک آهنگ: نمایش کاور، موزیک ویدیوی رسمی (در صورت وجود)
 /// و امکان افزودن به پلی‌لیست دلخواه با تگ خودکار نام خواننده
@@ -143,21 +144,11 @@ class _SongDetailScreenState extends State<SongDetailScreen> {
         padding: const EdgeInsets.all(16),
         children: [
           Center(
-            child: ClipRRect(
-              borderRadius: BorderRadius.circular(16),
-              child: song.coverUrl != null
-                  ? CachedNetworkImage(
-                      imageUrl: song.coverUrl!,
-                      width: 220,
-                      height: 220,
-                      fit: BoxFit.cover,
-                    )
-                  : Container(
-                      width: 220,
-                      height: 220,
-                      color: Colors.white10,
-                      child: const Icon(Icons.music_note, size: 64),
-                    ),
+            child: SongArtwork(
+              coverUrl: song.coverUrl,
+              size: 220,
+              borderRadius: 16,
+              placeholderIconSize: 64,
             ),
           ),
           const SizedBox(height: 20),
@@ -177,7 +168,7 @@ class _SongDetailScreenState extends State<SongDetailScreen> {
           const Text('موزیک ویدیو', style: TextStyle(fontWeight: FontWeight.bold)),
           const SizedBox(height: 8),
           if (_loadingVideo)
-            const Center(child: CircularProgressIndicator())
+            const LoadingView()
           else if (_ytController != null)
             ClipRRect(
               borderRadius: BorderRadius.circular(14),

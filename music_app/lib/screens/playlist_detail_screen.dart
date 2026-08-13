@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import '../models/playlist.dart';
 import '../services/database_service.dart';
+import '../widgets/state_views.dart';
 
 class PlaylistDetailScreen extends StatefulWidget {
   final Playlist playlist;
@@ -44,7 +45,7 @@ class _PlaylistDetailScreenState extends State<PlaylistDetailScreen> {
           ),
           Expanded(
             child: _playlist.songs.isEmpty
-                ? const Center(child: Text('این پلی‌لیست خالی است.'))
+                ? const EmptyStateView('این پلی‌لیست خالی است.')
                 : ListView.builder(
                     itemCount: _playlist.songs.length,
                     itemBuilder: (context, i) {

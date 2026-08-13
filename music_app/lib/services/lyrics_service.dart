@@ -1,6 +1,5 @@
-import 'dart:convert';
-import 'package:http/http.dart' as http;
 import '../models/song.dart';
+import '../utils/api_client.dart';
 
 /// سرویس تشخیص آهنگ از روی بخشی از شعر (فارسی یا خارجی)
 /// از طریق API رسمی Musixmatch. برای استفاده باید یک API Key
@@ -11,21 +10,17 @@ class LyricsService {
 
   /// جستجوی آهنگ بر اساس بخشی از متن/شعر
   Future<List<Song>> searchByLyrics(String lyricsSnippet) async {
-    final uri = Uri.parse(
-      '$_baseUrl/track.search'
-      '?q_lyrics=${Uri.encodeComponent(lyricsSnippet)}'
-      '&f_has_lyrics=1'
-      '&s_track_rating=desc'
-      '&page_size=10'
-      '&apikey=$_apiKey',
+    final data = await ApiClient.getJson(
+      ApiClient.buildUri('$_baseUrl/track.search', {
+        'q_lyrics': lyricsSnippet,
+        'f_has_lyrics': '1',
+        's_track_rating': 'desc',
+        'page_size': '10',
+        'apikey': _apiKey,
+      }),
+      errorMessage: 'خطا در ارتباط با سرویس تشخیص آهنگ',
     );
 
-    final response = await http.get(uri);
-    if (response.statusCode != 200) {
-      throw Exception('خطا در ارتباط با سرویس تشخیص آهنگ');
-    }
-
-    final data = jsonDecode(response.body);
     final trackList = data['message']?['body']?['track_list'] as List? ?? [];
 
     return trackList.map<Song>((item) {

@@ -39,16 +39,15 @@ class ProxyService extends ChangeNotifier {
 
     await _pingAllServers();
 
-    final reachable = servers.where((s) => s.isReachable).toList()
-      ..sort((a, b) => (a.lastPingMs ?? 999999).compareTo(b.lastPingMs ?? 999999));
+    final reachable =
+        ProxyServer.sortedByPing(servers.where((s) => s.isReachable));
 
     if (reachable.isNotEmpty) {
       final best = reachable.first;
       // فقط در صورتی سوییچ کن که سرور فعلی موجود نیست یا بهتر از فعلی است
       if (_activeServer == null ||
           _activeServer!.id != best.id &&
-              (best.lastPingMs ?? 999999) <
-                  ((_activeServer!.lastPingMs ?? 999999) - 30)) {
+              best.pingForSort < (_activeServer!.pingForSort - 30)) {
         _activeServer = best;
         await _connectTo(best);
       }
